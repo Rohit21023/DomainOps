@@ -1,4 +1,3 @@
-
 const aliases = {
     domain: [
         "domain",
