@@ -1,60 +1,707 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DomainOps — Domain Management</title>
 
-<link rel="stylesheet" href="assets/css/style.css">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>DomainOps — Domain Management</title>
+    <link rel="stylesheet" href="assets/css/style.css">
 </head>
+
 <body>
-<div class="app">
-<aside class="sidebar"><div class="brand"><span>◈</span> DomainOps</div><div class="navlabel">WORKSPACE</div><nav class="nav">
-<button class="active" data-page="overview"><span class="ico">▦</span><span class="navtext">Overview</span></button>
-<button data-page="domains"><span class="ico">◎</span><span class="navtext">All Domains</span></button>
-<button data-page="raw"><span class="ico">▤</span><span class="navtext">Imported Data</span></button><button data-page="renewals"><span class="ico">↻</span><span class="navtext">Renewal Tracker</span></button>
-<button data-page="expired"><span class="ico">◷</span><span class="navtext">Expired Domains</span></button>
-<button data-page="alerts"><span class="ico">⚑</span><span class="navtext">Alerts & Risks</span></button>
-<button data-page="costs"><span class="ico">▤</span><span class="navtext">Cost & Savings</span></button>
-</nav><div class="sidebar-foot">DOMAIN CONTROL CENTER<br>Local workspace · v5.0</div></aside>
-<main class="main">
-<header class="topbar"><div><div class="eyebrow">DOMAIN MANAGEMENT / CORPORATE ASSET & RENEWAL CONTROL</div><div class="heading" id="pageTitle">Overview</div></div><div class="actions"><button id="importBtn">↑ Import JSON</button><input type="file" id="fileInput" accept=".json,application/json" hidden><button id="exportBtn">↓ Export JSON</button><button class="primary" id="addBtn">＋ Add Domain</button></div></header>
-<div id="importNotice" role="status" style="display:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px;color:var(--muted)"></div><div class="filters" id="globalFilters">
-<div class="field"><label>Search domain / provider</label><input id="globalSearch" placeholder="Search domains..."></div>
-<div class="field"><label>Project / Source</label><select id="sourceFilter"><option value="">All sources</option></select></div>
-<div class="field"><label>Provider</label><select id="providerFilter"><option value="">All providers</option></select></div>
-<div class="field"><label>Priority</label><select id="priorityFilter"><option value="">All priorities</option><option>High</option><option>Medium</option><option>Low</option><option>Unknown</option></select></div>
-<div class="field"><label>Domain status</label><select id="statusFilter"><option value="">All statuses</option><option>Active</option><option>Pending</option><option>Expired</option><option>Inactive</option><option>Unknown</option></select></div>
-<div class="field"><label>Expiry from</label><input type="date" id="dateFrom"></div>
-<div class="field"><label>Expiry to</label><input type="date" id="dateTo"></div>
-<button id="clearFilters" style="align-self:end">Reset filters</button>
-</div>
-<section class="page active" id="page-overview">
-<div class="kpis" id="kpis"></div>
-<div class="grid2"><div class="panel"><div class="panel-head"><div><div class="panel-title">Domain Status</div><div class="sub">Current portfolio distribution</div></div></div><div id="statusChart" class="chart"></div></div>
-<div class="panel"><div class="panel-head"><div><div class="panel-title">Expiry Outlook</div><div class="sub">Domains expiring by month</div></div></div><div id="expiryChart" class="chart"></div></div></div>
-<div class="grid2"><div class="panel"><div class="panel-head"><div><div class="panel-title">Registrar Distribution</div><div class="sub">Domains grouped by provider</div></div></div><div id="providerChart" class="chart"></div></div>
-<div class="panel"><div class="panel-head"><div><div class="panel-title">Priority & Risk Analysis</div><div class="sub">High-priority domains and renewal exposure</div></div></div><div id="riskChart" class="chart"></div></div></div>
-<div class="panel table-panel"><div class="table-head"><div><div class="panel-title">Renewal Watchlist</div><div class="sub">Domains requiring attention soon</div></div><button data-goto="renewals">View renewal tracker →</button></div><div class="table-wrap"><table><thead><tr><th>DOMAIN</th><th>PROJECT</th><th>PROVIDER</th><th>EXPIRY DATE</th><th>DAYS LEFT</th><th>AUTO RENEW</th><th>RISK</th></tr></thead><tbody id="watchlist"></tbody></table></div></div>
-</section>
-<section class="page" id="page-domains"><div class="panel table-panel"><div class="table-head"><div><div class="panel-title">All Domains</div><div class="sub" id="domainCount">Complete domain inventory</div></div><div class="table-controls"><input id="tableSearch" placeholder="Search this table..."><select id="tableSort"><option value="expiry">Sort: Expiry date</option><option value="name">Sort: Domain name</option><option value="cost">Sort: Cost high-low</option><option value="risk">Sort: Risk first</option></select></div></div><div class="table-wrap"><table><thead><tr><th>DOMAIN</th><th>PROJECT / SOURCE</th><th>PROVIDER</th><th>PRIORITY</th><th>PURCHASE DATE</th><th>EXPIRY DATE</th><th>DOMAIN STATUS</th><th>RENEWAL STATUS</th><th>AUTO RENEW</th><th>COST</th><th>RISK</th><th>ACTIONS</th></tr></thead><tbody id="domainRows"></tbody></table></div></div></section>
-<section class="page" id="page-raw"><div class="panel table-panel"><div class="table-head"><div><div class="panel-title">Original Imported Data</div><div class="sub" id="rawCount">Upload a JSON file to see its original columns.</div></div><input id="rawSearch" placeholder="Search imported data..."></div><div class="table-wrap"><table><thead id="rawHead"></thead><tbody id="rawBody"></tbody></table></div></div></section>
-<section class="page" id="page-renewals"><div class="kpis" id="renewalKpis"></div><div class="panel table-panel"><div class="table-head"><div><div class="panel-title">Renewal Tracker</div><div class="sub">Upcoming, due and completed renewals</div></div></div><div class="table-wrap"><table><thead><tr><th>DOMAIN</th><th>EXPIRY DATE</th><th>DAYS LEFT</th><th>RENEWAL STATUS</th><th>AUTO RENEW</th><th>PROVIDER</th><th>RISK</th><th>ACTION</th></tr></thead><tbody id="renewalRows"></tbody></table></div></div></section>
-<section class="page" id="page-expired"><div class="kpis" id="expiredKpis"></div><div class="panel table-panel"><div class="table-head"><div><div class="panel-title">Expired Domains</div><div class="sub">Expired and inactive assets in the filtered portfolio</div></div></div><div class="table-wrap"><table><thead><tr><th>DOMAIN</th><th>PROJECT</th><th>PROVIDER</th><th>EXPIRY DATE</th><th>DAYS OVERDUE</th><th>STATUS</th><th>RENEWAL STATUS</th><th>ACTION</th></tr></thead><tbody id="expiredRows"></tbody></table></div></div></section>
-<section class="page" id="page-alerts"><div class="kpis" id="alertKpis"></div><div class="panel"><div class="panel-head"><div><div class="panel-title">Domain Alerts</div><div class="sub">Risk signals generated from expiry, status and auto-renewal data</div></div></div><div class="alert-list" id="alertList"></div></div></section>
-<section class="page" id="page-costs"><div class="kpis" id="costKpis"></div><div class="grid2"><div class="panel"><div class="panel-head"><div class="panel-title">Cost by Provider · recorded amounts</div></div><div id="costProviderChart" class="chart"></div></div><div class="panel"><div class="panel-head"><div class="panel-title">Cost by Project · recorded amounts</div></div><div id="costProjectChart" class="chart"></div></div></div><div class="panel table-panel"><div class="table-head"><div><div class="panel-title">Domain Cost Register</div><div class="sub">Recorded purchase / renewal cost by domain</div></div></div><div class="table-wrap"><table><thead><tr><th>DOMAIN</th><th>PROJECT</th><th>PROVIDER</th><th>COST</th><th>CURRENCY</th><th>EXPIRY DATE</th></tr></thead><tbody id="costRows"></tbody></table></div></div></section>
-<div class="footer-note">Upload JSON to automatically refresh all dashboard views. Missing information stays Unknown; no demo data is loaded. Data is stored in this browser only. Charts work offline and update automatically. Date filters apply across all sections.</div>
-</main></div>
-<div class="modal-backdrop" id="modal"><div class="modal"><div class="panel-head"><div><div class="panel-title" id="modalTitle">Add Domain</div><div class="sub">Enter domain ownership and renewal details</div></div><button id="closeModal">✕</button></div><form id="domainForm"><input type="hidden" id="editId"><div class="modal-grid">
-<div class="field"><label>Domain name *</label><input id="fDomain" required placeholder="example.com"></div><div class="field"><label>Project / Source *</label><input id="fSource" placeholder="Project name"></div>
-<div class="field"><label>Provider / Registrar</label><input id="fProvider" placeholder="Cloudflare / Namecheap"></div><div class="field"><label>Priority</label><select id="fPriority"><option>High</option><option selected>Medium</option><option>Low</option><option>Unknown</option></select></div>
-<div class="field"><label>Purchase date</label><input type="date" id="fPurchase"></div><div class="field"><label>Expiry date *</label><input type="date" id="fExpiry"></div>
-<div class="field"><label>Domain status</label><select id="fStatus"><option>Active</option><option>Pending</option><option>Expired</option><option>Inactive</option><option>Unknown</option></select></div><div class="field"><label>Renewal status</label><select id="fRenewal"><option>Not Due</option><option>Renew Soon</option><option>Renew Now</option><option>Renewed</option><option>Overdue</option><option>Unknown</option></select></div>
-<div class="field"><label>Auto renewal</label><select id="fAuto"><option>ON</option><option>OFF</option><option>Unknown</option></select></div><div class="field"><label>Domain cost</label><input type="number" id="fCost" min="0" step=".01" value="0"></div>
-<div class="field"><label>Currency</label><select id="fCurrency"><option value="">Unknown</option><option>AED</option><option>INR</option><option>USD</option></select></div><div class="field"><label>Last updated</label><input type="date" id="fUpdated"></div>
-</div><div class="modal-actions"><button type="button" id="cancelModal">Cancel</button><button class="primary" type="submit">Save Domain</button></div></form></div></div><div class="toast" id="toast"></div>
-<script src="assets/js/core.js"></script>
-<script src="assets/js/charts.js"></script>
-<script src="assets/js/dashboard.js"></script>
-<script src="assets/js/domains.js"></script>
-<script src="assets/js/import.js"></script>
-<script src="assets/js/app.js"></script></body></html>
+    <div class="app">
+
+        <aside class="sidebar">
+            <div class="brand">
+                <span>◈</span> DomainOps
+            </div>
+
+            <div class="navlabel">WORKSPACE</div>
+
+            <nav class="nav">
+                <button class="active" data-page="overview">
+                    <span class="ico">▦</span>
+                    <span class="navtext">Overview</span>
+                </button>
+
+                <button data-page="domains">
+                    <span class="ico">◎</span>
+                    <span class="navtext">All Domains</span>
+                </button>
+
+                <button data-page="raw">
+                    <span class="ico">▤</span>
+                    <span class="navtext">Imported Data</span>
+                </button>
+
+                <button data-page="renewals">
+                    <span class="ico">↻</span>
+                    <span class="navtext">Renewal Tracker</span>
+                </button>
+
+                <button data-page="expired">
+                    <span class="ico">◷</span>
+                    <span class="navtext">Expired Domains</span>
+                </button>
+
+                <button data-page="alerts">
+                    <span class="ico">⚑</span>
+                    <span class="navtext">Alerts & Risks</span>
+                </button>
+
+                <button data-page="costs">
+                    <span class="ico">▤</span>
+                    <span class="navtext">Cost & Savings</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-foot">
+                DOMAIN CONTROL CENTER<br>
+                Local workspace · v5.0
+            </div>
+        </aside>
+
+        <main class="main">
+
+            <header class="topbar">
+                <div>
+                    <div class="eyebrow">
+                        DOMAIN MANAGEMENT / CORPORATE ASSET & RENEWAL CONTROL
+                    </div>
+                    <div class="heading" id="pageTitle">
+                        Overview
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button id="importBtn">↑ Import JSON</button>
+
+                    <input
+                        type="file"
+                        id="fileInput"
+                        accept=".json,application/json"
+                        hidden
+                    >
+
+                    <button id="exportBtn">↓ Export JSON</button>
+
+                    <button class="primary" id="addBtn">
+                        ＋ Add Domain
+                    </button>
+                </div>
+            </header>
+
+            <div
+                id="importNotice"
+                role="status"
+                style="display:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px;color:var(--muted)"
+            ></div>
+
+            <!-- Global Filters -->
+
+            <div class="filters" id="globalFilters">
+
+                <div class="field">
+                    <label>Search domain / provider</label>
+                    <input id="globalSearch" placeholder="Search domains...">
+                </div>
+
+                <div class="field">
+                    <label>Project / Source</label>
+                    <select id="sourceFilter">
+                        <option value="">All sources</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Provider</label>
+                    <select id="providerFilter">
+                        <option value="">All providers</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Priority</label>
+                    <select id="priorityFilter">
+                        <option value="">All priorities</option>
+                        <option>High</option>
+                        <option>Medium</option>
+                        <option>Low</option>
+                        <option>Unknown</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Domain status</label>
+                    <select id="statusFilter">
+                        <option value="">All statuses</option>
+                        <option>Active</option>
+                        <option>Pending</option>
+                        <option>Expired</option>
+                        <option>Inactive</option>
+                        <option>Unknown</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Expiry from</label>
+                    <input type="date" id="dateFrom">
+                </div>
+
+                <div class="field">
+                    <label>Expiry to</label>
+                    <input type="date" id="dateTo">
+                </div>
+
+                <button id="clearFilters" style="align-self:end">
+                    Reset filters
+                </button>
+
+            </div>
+
+            <!-- Overview Page -->
+
+            <section class="page active" id="page-overview">
+
+                <div class="kpis" id="kpis"></div>
+
+                <div class="grid2">
+
+                    <div class="panel">
+                        <div class="panel-head">
+                            <div>
+                                <div class="panel-title">
+                                    Domain Status
+                                </div>
+                                <div class="sub">
+                                    Current portfolio distribution
+                                </div>
+                            </div>
+                        </div>
+                        <div id="statusChart" class="chart"></div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-head">
+                            <div>
+                                <div class="panel-title">
+                                    Expiry Outlook
+                                </div>
+                                <div class="sub">
+                                    Domains expiring by month
+                                </div>
+                            </div>
+                        </div>
+                        <div id="expiryChart" class="chart"></div>
+                    </div>
+
+                </div>
+
+                <div class="grid2">
+
+                    <div class="panel">
+                        <div class="panel-head">
+                            <div>
+                                <div class="panel-title">
+                                    Registrar Distribution
+                                </div>
+                                <div class="sub">
+                                    Domains grouped by provider
+                                </div>
+                            </div>
+                        </div>
+                        <div id="providerChart" class="chart"></div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-head">
+                            <div>
+                                <div class="panel-title">
+                                    Priority & Risk Analysis
+                                </div>
+                                <div class="sub">
+                                    High-priority domains and renewal exposure
+                                </div>
+                            </div>
+                        </div>
+                        <div id="riskChart" class="chart"></div>
+                    </div>
+
+                </div>
+
+                <div class="panel table-panel">
+
+                    <div class="table-head">
+                        <div>
+                            <div class="panel-title">
+                                Renewal Watchlist
+                            </div>
+                            <div class="sub">
+                                Domains requiring attention soon
+                            </div>
+                        </div>
+
+                        <button data-goto="renewals">
+                            View renewal tracker →
+                        </button>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>DOMAIN</th>
+                                    <th>PROJECT</th>
+                                    <th>PROVIDER</th>
+                                    <th>EXPIRY DATE</th>
+                                    <th>DAYS LEFT</th>
+                                    <th>AUTO RENEW</th>
+                                    <th>RISK</th>
+                                </tr>
+                            </thead>
+                            <tbody id="watchlist"></tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- All Domains Page -->
+
+            <section class="page" id="page-domains">
+
+                <div class="panel table-panel">
+
+                    <div class="table-head">
+                        <div>
+                            <div class="panel-title">
+                                All Domains
+                            </div>
+                            <div class="sub" id="domainCount">
+                                Complete domain inventory
+                            </div>
+                        </div>
+
+                        <div class="table-controls">
+
+                            <input
+                                id="tableSearch"
+                                placeholder="Search this table..."
+                            >
+
+                            <select id="tableSort">
+                                <option value="expiry">Sort: Expiry date</option>
+                                <option value="name">Sort: Domain name</option>
+                                <option value="cost">Sort: Cost high-low</option>
+                                <option value="risk">Sort: Risk first</option>
+                            </select>
+
+                        </div>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>DOMAIN</th>
+                                    <th>PROJECT / SOURCE</th>
+                                    <th>PROVIDER</th>
+                                    <th>PRIORITY</th>
+                                    <th>PURCHASE DATE</th>
+                                    <th>EXPIRY DATE</th>
+                                    <th>DOMAIN STATUS</th>
+                                    <th>RENEWAL STATUS</th>
+                                    <th>AUTO RENEW</th>
+                                    <th>COST</th>
+                                    <th>RISK</th>
+                                    <th>ACTIONS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="domainRows"></tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- Imported Data Page -->
+
+            <section class="page" id="page-raw">
+
+                <div class="panel table-panel">
+
+                    <div class="table-head">
+                        <div>
+                            <div class="panel-title">
+                                Original Imported Data
+                            </div>
+                            <div class="sub" id="rawCount">
+                                Upload a JSON file to see its original columns.
+                            </div>
+                        </div>
+
+                        <input
+                            id="rawSearch"
+                            placeholder="Search imported data..."
+                        >
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead id="rawHead"></thead>
+                            <tbody id="rawBody"></tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- Renewal Tracker Page -->
+
+            <section class="page" id="page-renewals">
+
+                <div class="kpis" id="renewalKpis"></div>
+
+                <div class="panel table-panel">
+
+                    <div class="table-head">
+                        <div>
+                            <div class="panel-title">
+                                Renewal Tracker
+                            </div>
+                            <div class="sub">
+                                Upcoming, due and completed renewals
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>DOMAIN</th>
+                                    <th>EXPIRY DATE</th>
+                                    <th>DAYS LEFT</th>
+                                    <th>RENEWAL STATUS</th>
+                                    <th>AUTO RENEW</th>
+                                    <th>PROVIDER</th>
+                                    <th>RISK</th>
+                                    <th>ACTION</th>
+                                </tr>
+                            </thead>
+                            <tbody id="renewalRows"></tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- Expired Domains Page -->
+
+            <section class="page" id="page-expired">
+
+                <div class="kpis" id="expiredKpis"></div>
+
+                <div class="panel table-panel">
+
+                    <div class="table-head">
+                        <div>
+                            <div class="panel-title">
+                                Expired Domains
+                            </div>
+                            <div class="sub">
+                                Expired and inactive assets in the filtered portfolio
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>DOMAIN</th>
+                                    <th>PROJECT</th>
+                                    <th>PROVIDER</th>
+                                    <th>EXPIRY DATE</th>
+                                    <th>DAYS OVERDUE</th>
+                                    <th>STATUS</th>
+                                    <th>RENEWAL STATUS</th>
+                                    <th>ACTION</th>
+                                </tr>
+                            </thead>
+                            <tbody id="expiredRows"></tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- Alerts and Risks Page -->
+
+            <section class="page" id="page-alerts">
+
+                <div class="kpis" id="alertKpis"></div>
+
+                <div class="panel">
+
+                    <div class="panel-head">
+                        <div>
+                            <div class="panel-title">
+                                Domain Alerts
+                            </div>
+                            <div class="sub">
+                                Risk signals generated from expiry, status and auto-renewal data
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert-list" id="alertList"></div>
+
+                </div>
+
+            </section>
+
+            <!-- Cost and Savings Page -->
+
+            <section class="page" id="page-costs">
+
+                <div class="kpis" id="costKpis"></div>
+
+                <div class="grid2">
+
+                    <div class="panel">
+                        <div class="panel-head">
+                            <div class="panel-title">
+                                Cost by Provider · recorded amounts
+                            </div>
+                        </div>
+                        <div id="costProviderChart" class="chart"></div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-head">
+                            <div class="panel-title">
+                                Cost by Project · recorded amounts
+                            </div>
+                        </div>
+                        <div id="costProjectChart" class="chart"></div>
+                    </div>
+
+                </div>
+
+                <div class="panel table-panel">
+
+                    <div class="table-head">
+                        <div>
+                            <div class="panel-title">
+                                Domain Cost Register
+                            </div>
+                            <div class="sub">
+                                Recorded purchase / renewal cost by domain
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>DOMAIN</th>
+                                    <th>PROJECT</th>
+                                    <th>PROVIDER</th>
+                                    <th>COST</th>
+                                    <th>CURRENCY</th>
+                                    <th>EXPIRY DATE</th>
+                                </tr>
+                            </thead>
+                            <tbody id="costRows"></tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- Footer -->
+
+            <div class="footer-note">
+                Upload JSON to automatically refresh all dashboard views.
+                Missing information stays Unknown; no demo data is loaded.
+                Data is stored in this browser only.
+                Charts work offline and update automatically.
+                Date filters apply across all sections.
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- Add / Edit Domain Modal -->
+
+    <div class="modal-backdrop" id="modal">
+
+        <div class="modal">
+
+            <div class="panel-head">
+                <div>
+                    <div class="panel-title" id="modalTitle">
+                        Add Domain
+                    </div>
+                    <div class="sub">
+                        Enter domain ownership and renewal details
+                    </div>
+                </div>
+
+                <button id="closeModal">✕</button>
+            </div>
+
+            <form id="domainForm">
+
+                <input type="hidden" id="editId">
+
+                <div class="modal-grid">
+
+                    <div class="field">
+                        <label>Domain name *</label>
+                        <input
+                            id="fDomain"
+                            required
+                            placeholder="example.com"
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label>Project / Source *</label>
+                        <input
+                            id="fSource"
+                            placeholder="Project name"
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label>Provider / Registrar</label>
+                        <input
+                            id="fProvider"
+                            placeholder="Cloudflare / Namecheap"
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label>Priority</label>
+                        <select id="fPriority">
+                            <option>High</option>
+                            <option selected>Medium</option>
+                            <option>Low</option>
+                            <option>Unknown</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>Purchase date</label>
+                        <input type="date" id="fPurchase">
+                    </div>
+
+                    <div class="field">
+                        <label>Expiry date *</label>
+                        <input type="date" id="fExpiry">
+                    </div>
+
+                    <div class="field">
+                        <label>Domain status</label>
+                        <select id="fStatus">
+                            <option>Active</option>
+                            <option>Pending</option>
+                            <option>Expired</option>
+                            <option>Inactive</option>
+                            <option>Unknown</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>Renewal status</label>
+                        <select id="fRenewal">
+                            <option>Not Due</option>
+                            <option>Renew Soon</option>
+                            <option>Renew Now</option>
+                            <option>Renewed</option>
+                            <option>Overdue</option>
+                            <option>Unknown</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>Auto renewal</label>
+                        <select id="fAuto">
+                            <option>ON</option>
+                            <option>OFF</option>
+                            <option>Unknown</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>Domain cost</label>
+                        <input
+                            type="number"
+                            id="fCost"
+                            min="0"
+                            step=".01"
+                            value="0"
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label>Currency</label>
+                        <select id="fCurrency">
+                            <option value="">Unknown</option>
+                            <option>AED</option>
+                            <option>INR</option>
+                            <option>USD</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>Last updated</label>
+                        <input type="date" id="fUpdated">
+                    </div>
+
+                </div>
+
+                <div class="modal-actions">
+
+                    <button type="button" id="cancelModal">
+                        Cancel
+                    </button>
+
+                    <button class="primary" type="submit">
+                        Save Domain
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- Toast Notification -->
+
+    <div class="toast" id="toast"></div>
+
+    <!-- JavaScript Files -->
+
+    <script src="assets/js/core.js"></script>
+    <script src="assets/js/charts.js"></script>
+    <script src="assets/js/dashboard.js"></script>
+    <script src="assets/js/domains.js"></script>
+    <script src="assets/js/import.js"></script>
+    <script src="assets/js/app.js"></script>
+
+</body>
+
+</html>
