@@ -119,11 +119,6 @@ const aliases = {
     ]
 };
 
-
-// ==========================================
-// FIELD LABELS
-// ==========================================
-
 const labels = {
     domain: "Domain name",
     source: "Project / Source",
@@ -138,23 +133,11 @@ const labels = {
     currency: "Currency",
     updated: "Last updated"
 };
-
-
-// ==========================================
-// NORMALIZE VALUES
-// ==========================================
-
 const norm = v =>
     String(v ?? "")
         .toLowerCase()
         .normalize("NFKC")
         .replace(/[^a-z0-9]/g, "");
-
-
-// ==========================================
-// UNWRAP JSON VALUES
-// ==========================================
-
 function unwrap(v) {
 
     if (v == null) {
@@ -194,12 +177,6 @@ function unwrap(v) {
 
     return v;
 }
-
-
-// ==========================================
-// ISO DATE CONVERSION
-// ==========================================
-
 function isoParts(y, m, d) {
 
     y = Number(y);
@@ -218,12 +195,6 @@ function isoParts(y, m, d) {
         ? t.toISOString().slice(0, 10)
         : "";
 }
-
-
-// ==========================================
-// NORMALIZE DATE FORMAT
-// ==========================================
-
 function normalizeDate(v, order) {
 
     v = unwrap(v);
@@ -305,12 +276,6 @@ function normalizeDate(v, order) {
 
     return "";
 }
-
-
-// ==========================================
-// JSON COLLECTION EXTRACTION
-// ==========================================
-
 function collections(data) {
 
     let candidates = [];
@@ -514,12 +479,6 @@ function collections(data) {
 
     return candidates;
 }
-
-
-// ==========================================
-// FLATTEN JSON ROWS
-// ==========================================
-
 function flatten(row) {
 
     const base =
@@ -553,12 +512,6 @@ function flatten(row) {
 
     return out;
 }
-
-
-// ==========================================
-// NORMALIZE FIELD CHOICES
-// ==========================================
-
 const choices = (v, map) => {
 
     const key = norm(v);
@@ -577,12 +530,6 @@ const choices = (v, map) => {
 
     return "Unknown";
 };
-
-
-// ==========================================
-// NORMALIZE DOMAIN RECORD
-// ==========================================
-
 function normalizeRow(row, mapping, order, index) {
 
     const flat = flatten(row);
@@ -772,12 +719,6 @@ function normalizeRow(row, mapping, order, index) {
         original: row
     };
 }
-
-
-// ==========================================
-// LOCAL STORAGE
-// ==========================================
-
 let rawRows = [];
 
 let importInfo = null;
@@ -797,12 +738,6 @@ try {
     }
 
 } catch (e) {}
-
-
-// ==========================================
-// DOMAIN VALIDATION
-// ==========================================
-
 function domainLike(v) {
 
     let a = String(v ?? "").trim();
@@ -813,12 +748,6 @@ function domainLike(v) {
 
     return /^(?:https?:\/\/)?(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]{1,63}(?::\d+)?(?:[/?#][^\s]*)?$/i.test(a);
 }
-
-
-// ==========================================
-// AUTOMATIC COLUMN MAPPING
-// ==========================================
-
 function mappingFor(rows) {
 
     let flat = rows.map(flatten);
@@ -955,12 +884,6 @@ function mappingFor(rows) {
 
     return map;
 }
-
-
-// ==========================================
-// DETECT DATE ORDER
-// ==========================================
-
 function dateOrderFor(rows, map) {
 
     let dmy = 0;
@@ -1003,11 +926,6 @@ function dateOrderFor(rows, map) {
             ? "MDY"
             : "";
 }
-
-
-// ==========================================
-// PARSE IMPORTED JSON
-// ==========================================
 
 function parseImport(data) {
 
@@ -1103,12 +1021,6 @@ function parseImport(data) {
 
     };
 }
-
-
-// ==========================================
-// ORIGINAL CELL VALUES
-// ==========================================
-
 function originalCell(v) {
 
     if (v == null) {
@@ -1127,12 +1039,6 @@ function originalCell(v) {
 
     return String(v);
 }
-
-
-// ==========================================
-// ORIGINAL JSON FIELDS
-// ==========================================
-
 function originalFields(r) {
 
     return (
@@ -1144,12 +1050,6 @@ function originalFields(r) {
         ? r.fields
         : r;
 }
-
-
-// ==========================================
-// RENDER IMPORTED DATA TABLE
-// ==========================================
-
 function renderRaw() {
 
     let all = rawRows.map(originalFields);
@@ -1198,11 +1098,6 @@ function renderRaw() {
         cols.length +
         " original columns";
 }
-
-
-// ==========================================
-// DISPLAY IMPORT INFORMATION
-// ==========================================
 
 function showImportInfo() {
 
